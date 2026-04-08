@@ -2,6 +2,7 @@ const PRODUCTS = {
   apple: { name: "Apple", emoji: "🍏" },
   banana: { name: "Banana", emoji: "🍌" },
   lemon: { name: "Lemon", emoji: "🍋" },
+  strawberry: { name: "Strawberry", emoji: "🍓" },
 };
 
 function getBasket() {
@@ -16,7 +17,23 @@ function getBasket() {
   }
 }
 
+function hasIncompatibility(product) {
+  const basket = getBasket();
+  // Check if strawberry and banana would be in the same basket
+  if (product === "strawberry" && basket.includes("banana")) {
+    return true;
+  }
+  if (product === "banana" && basket.includes("strawberry")) {
+    return true;
+  }
+  return false;
+}
+
 function addToBasket(product) {
+  if (hasIncompatibility(product)) {
+    alert("Strawberries and bananas cannot be combined.");
+    return;
+  }
   const basket = getBasket();
   basket.push(product);
   localStorage.setItem("basket", JSON.stringify(basket));
@@ -37,21 +54,14 @@ function renderBasket() {
     if (cartButtonsRow) cartButtonsRow.style.display = "none";
     return;
   }
-
-  const groupedBasket = basket.reduce((acc, product) => {
-    acc[product] = (acc[product] || 0) + 1;
-    return acc;
-  }, {});
-
-  Object.entries(groupedBasket).forEach(([product, quantity]) => {
+  basket.forEach((product) => {
     const item = PRODUCTS[product];
     if (item) {
       const li = document.createElement("li");
-      li.innerHTML = `<span class='basket-emoji'>${item.emoji}</span> <span>${quantity}x ${item.name}</span>`;
+      li.innerHTML = `<span class='basket-emoji'>${item.emoji}</span> <span>${item.name}</span>`;
       basketList.appendChild(li);
     }
   });
-
   if (cartButtonsRow) cartButtonsRow.style.display = "flex";
 }
 
