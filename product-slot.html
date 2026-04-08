@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fresh Strawberry - Fruit Shop</title>
+    <title>Slot Machine - Fruit Shop</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -35,16 +35,19 @@
     </header>
     <main id="main-content" role="main">
       <div class="content-box">
-        <div class="emoji-display" role="img" aria-label="Strawberry emoji">🍓</div>
-        <h1>Strawberry</h1>
+        <div class="emoji-display" role="img" aria-label="Slot machine emoji">🎰</div>
+        <h1>Slot Machine</h1>
         <div class="product-desc" aria-label="Product description">
-          Sweet, juicy, and deliciously red. Perfect for all your fruit needs!
+          Spin the fruit slot machine and add a random fruit to your basket.
+        </div>
+        <div id="slotResult" class="product-desc" aria-live="polite">
+          Press Add to Basket to spin.
         </div>
         <div class="button-container">
           <button
             id="addToBasket"
             class="cart-action-btn"
-            aria-label="Add Strawberry to basket"
+            aria-label="Spin the slot machine and add a random fruit to basket"
           >
             Add to Basket
           </button>
@@ -62,9 +65,36 @@
     </footer>
     <script src="shop.js"></script>
     <script>
-      document.getElementById("addToBasket").onclick = function () {
-        addToBasket("strawberry");
-      };
+      const slotResult = document.getElementById("slotResult");
+      const addToBasketButton = document.getElementById("addToBasket");
+      const availableFruits = Object.keys(PRODUCTS);
+
+      function getRandomFruitKey() {
+        return availableFruits[Math.floor(Math.random() * availableFruits.length)];
+      }
+
+      function spinSlotMachine() {
+        addToBasketButton.disabled = true;
+        let spinCount = 0;
+
+        const interval = setInterval(() => {
+          const key = getRandomFruitKey();
+          const fruit = PRODUCTS[key];
+          slotResult.textContent = `Spinning... ${fruit.emoji} ${fruit.name}`;
+          spinCount += 1;
+
+          if (spinCount >= 12) {
+            clearInterval(interval);
+            const selectedKey = getRandomFruitKey();
+            const selectedFruit = PRODUCTS[selectedKey];
+            slotResult.textContent = `You got ${selectedFruit.emoji} ${selectedFruit.name}! Added to your basket.`;
+            addToBasket(selectedKey);
+            addToBasketButton.disabled = false;
+          }
+        }, 100);
+      }
+
+      addToBasketButton.onclick = spinSlotMachine;
     </script>
   </body>
 </html>

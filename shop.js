@@ -2,7 +2,6 @@ const PRODUCTS = {
   apple: { name: "Apple", emoji: "🍏" },
   banana: { name: "Banana", emoji: "🍌" },
   lemon: { name: "Lemon", emoji: "🍋" },
-  strawberry: { name: "Strawberry", emoji: "🍓" },
 };
 
 function getBasket() {
@@ -17,23 +16,7 @@ function getBasket() {
   }
 }
 
-function hasIncompatibility(product) {
-  const basket = getBasket();
-  // Check if strawberry and banana would be in the same basket
-  if (product === "strawberry" && basket.includes("banana")) {
-    return true;
-  }
-  if (product === "banana" && basket.includes("strawberry")) {
-    return true;
-  }
-  return false;
-}
-
 function addToBasket(product) {
-  if (hasIncompatibility(product)) {
-    alert("Strawberries and bananas cannot be combined.");
-    return;
-  }
   const basket = getBasket();
   basket.push(product);
   localStorage.setItem("basket", JSON.stringify(basket));
