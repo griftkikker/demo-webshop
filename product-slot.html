@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Slot Machine - Fruit Shop</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header role="banner">
+      <div class="header-center">
+        <a href="index.html" class="logo" aria-label="Go to homepage">
+          <img
+            src="img/fruit-shop-logo.png"
+            class="logo-img"
+            alt="Fruit Shop Logo"
+          />
+          <span class="products-text"> View Products </span>
+        </a>
+        <nav role="navigation" aria-label="Main navigation">
+          <a
+            href="basket.html"
+            class="basket-link"
+            aria-label="View shopping basket"
+          >
+            <img
+              src="img/basket-icon.png"
+              class="basket-img"
+              alt="Shopping basket icon"
+            />
+            <span class="basket-text">View shopping basket</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" role="main">
+      <div class="content-box">
+        <div class="emoji-display" role="img" aria-label="Slot machine emoji">🎰</div>
+        <h1>Slot Machine</h1>
+        <div class="product-desc" aria-label="Product description">
+          Spin the fruit slot machine and add a random fruit to your basket.
+        </div>
+        <div id="slotResult" class="product-desc" aria-live="polite">
+          Press Add to Basket to spin.
+        </div>
+        <div class="button-container">
+          <button
+            id="addToBasket"
+            class="cart-action-btn"
+            aria-label="Spin the slot machine and add a random fruit to basket"
+          >
+            Add to Basket
+          </button>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <a
+        href="https://www.linkedin.com/in/timlolkema/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        By Tim Lolkema
+      </a>
+    </footer>
+    <script src="shop.js"></script>
+    <script>
+      const slotResult = document.getElementById("slotResult");
+      const addToBasketButton = document.getElementById("addToBasket");
+      const availableFruits = Object.keys(PRODUCTS);
+
+      function getRandomFruitKey() {
+        return availableFruits[Math.floor(Math.random() * availableFruits.length)];
+      }
+
+      function spinSlotMachine() {
+        addToBasketButton.disabled = true;
+        let spinCount = 0;
+
+        const interval = setInterval(() => {
+          const key = getRandomFruitKey();
+          const fruit = PRODUCTS[key];
+          slotResult.textContent = `Spinning... ${fruit.emoji} ${fruit.name}`;
+          spinCount += 1;
+
+          if (spinCount >= 12) {
+            clearInterval(interval);
+            const selectedKey = getRandomFruitKey();
+            const selectedFruit = PRODUCTS[selectedKey];
+            slotResult.textContent = `You got ${selectedFruit.emoji} ${selectedFruit.name}! Added to your basket.`;
+            addToBasket(selectedKey);
+            addToBasketButton.disabled = false;
+          }
+        }, 100);
+      }
+
+      addToBasketButton.onclick = spinSlotMachine;
+    </script>
+  </body>
+</html>
