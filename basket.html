@@ -41,6 +41,10 @@
           id="basketList"
           aria-label="Shopping basket items"
         ></ul>
+        <div class="smoothie-option">
+          <input type="checkbox" id="smoothieCheck" />
+          <label for="smoothieCheck">Blend fruits into smoothie</label>
+        </div>
         <div class="cart-buttons-row" role="group" aria-label="Basket actions">
           <button id="clearBasket" aria-label="Clear all items from basket">
             Clear Basket
@@ -69,6 +73,10 @@
       renderBasket();
       document.getElementById("clearBasket").onclick = function () {
         clearBasket();
+        renderBasket();
+      };
+      document.getElementById("smoothieCheck").onchange = function() {
+        setSmoothieOption(this.checked);
         renderBasket();
       };
     </script>

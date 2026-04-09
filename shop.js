@@ -26,26 +26,55 @@ function clearBasket() {
   localStorage.removeItem("basket");
 }
 
+function getSmoothieOption() {
+  return localStorage.getItem("smoothie") === "true";
+}
+
+function setSmoothieOption(enabled) {
+  localStorage.setItem("smoothie", enabled ? "true" : "false");
+}
+
 function renderBasket() {
   const basket = getBasket();
   const basketList = document.getElementById("basketList");
   const cartButtonsRow = document.querySelector(".cart-buttons-row");
+  const smoothieCheck = document.getElementById("smoothieCheck");
   if (!basketList) return;
   basketList.innerHTML = "";
   if (basket.length === 0) {
     basketList.innerHTML = "<li>No products in basket.</li>";
     if (cartButtonsRow) cartButtonsRow.style.display = "none";
+    if (smoothieCheck) smoothieCheck.disabled = true;
     return;
   }
-  basket.forEach((product) => {
-    const item = PRODUCTS[product];
-    if (item) {
-      const li = document.createElement("li");
-      li.innerHTML = `<span class='basket-emoji'>${item.emoji}</span> <span>${item.name}</span>`;
-      basketList.appendChild(li);
+  const isSmoothie = getSmoothieOption();
+  if (isSmoothie) {
+    // Determine flavor
+    const uniqueFruits = [...new Set(basket)];
+    let flavor;
+    if (uniqueFruits.length === 1) {
+      flavor = PRODUCTS[uniqueFruits[0]].name + " Smoothie";
+    } else {
+      flavor = "Multi-flavor Smoothie";
     }
-  });
+    const li = document.createElement("li");
+    li.innerHTML = `<span class='basket-emoji'>🥤</span> <span>${flavor}</span>`;
+    basketList.appendChild(li);
+  } else {
+    basket.forEach((product) => {
+      const item = PRODUCTS[product];
+      if (item) {
+        const li = document.createElement("li");
+        li.innerHTML = `<span class='basket-emoji'>${item.emoji}</span> <span>${item.name}</span>`;
+        basketList.appendChild(li);
+      }
+    });
+  }
   if (cartButtonsRow) cartButtonsRow.style.display = "flex";
+  if (smoothieCheck) {
+    smoothieCheck.disabled = false;
+    smoothieCheck.checked = isSmoothie;
+  }
 }
 
 function renderBasketIndicator() {
@@ -59,7 +88,8 @@ function renderBasketIndicator() {
     basketLink.appendChild(indicator);
   }
   if (basket.length > 0) {
-    indicator.textContent = basket.length;
+    const count = getSmoothieOption() ? 1 : basket.length;
+    indicator.textContent = count;
     indicator.style.display = "flex";
   } else {
     indicator.style.display = "none";
